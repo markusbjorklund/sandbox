@@ -2,11 +2,11 @@
 <html lang="sv">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <title>Min Status</title>
-    
+    <title>Lön & Lediga Dagar</title>
+
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/10216/10216876.png">
 
     <style>
@@ -15,19 +15,20 @@
             --card: #1e1e1e;
             --primary: #4da3ff;
             --accent: #ff4d6d;
+            --eve: #ffb84d;
             --text: #ffffff;
             --text-secondary: #b2bec3;
             --section-line: #333;
         }
 
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-            background: var(--bg); 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
             color: var(--text);
-            margin: 0; 
-            display: flex; 
-            justify-content: center; 
-            padding: 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px 20px 120px;
         }
 
         .container { width: 100%; max-width: 450px; }
@@ -40,31 +41,97 @@
         h1 { font-size: 2rem; margin: 0; text-transform: capitalize; letter-spacing: -0.5px; }
         .date-subtitle { color: var(--text-secondary); font-weight: 500; margin-top: 5px; font-size: 1.1rem; }
 
-        .section-title { 
-            font-size: 0.8rem; 
-            text-transform: uppercase; 
-            letter-spacing: 2px; 
-            color: var(--text-secondary); 
+        .section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
             margin: 35px 0 12px 5px;
             border-bottom: 1px solid var(--section-line);
             padding-bottom: 8px;
         }
 
-        .card { 
-            background: var(--card); 
-            border-radius: 24px; 
-            padding: 22px; 
-            margin-bottom: 16px; 
-            display: flex; 
-            align-items: center; 
+        .card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 22px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
             box-shadow: 0 8px 24px rgba(0,0,0,0.3);
             border-left: 8px solid var(--primary);
         }
 
         .holiday-card { border-left-color: var(--accent); }
+        .eve-card { border-left-color: var(--eve); }
+        .past { opacity: 0.45; }
         .icon-box { font-size: 2.4rem; margin-right: 20px; min-width: 55px; text-align: center; }
         .days-count { font-size: 2.6rem; font-weight: 900; line-height: 1; display: block; }
         .label-text { font-size: 1rem; color: var(--text-secondary); margin-top: 6px; display: block; }
+        .date-line { font-size: 0.85rem; color: var(--text-secondary); opacity: 0.7; margin-top: 2px; display: block; }
+        .empty { text-align: center; color: var(--text-secondary); padding: 30px 0; }
+        .legend { font-size: 0.8rem; color: var(--text-secondary); margin: 4px 5px 0; }
+        .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 8px; }
+
+        /* Navigation längst ned */
+        nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            background: rgba(18, 18, 18, 0.92);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--section-line);
+            padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .nav-inner {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 56px;
+            height: 48px;
+            border: none;
+            border-radius: 16px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 1.6rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-btn:active { background: #2a2a2a; }
+
+        .nav-label {
+            flex: 1;
+            height: 48px;
+            border: none;
+            border-radius: 16px;
+            background: transparent;
+            color: var(--text);
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-label small {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--primary);
+            text-transform: none;
+            height: 0.9rem;
+        }
 
         @media (max-width: 400px) {
             .days-count { font-size: 2.2rem; }
@@ -79,81 +146,194 @@
         <h1 id="today-name">--</h1>
         <div id="today-full" class="date-subtitle">--</div>
     </header>
-    
-    <div class="section-title">Ekonomi</div>
-    <div id="pay-container"></div>
 
-    <div class="section-title" id="holiday-header">Helgdagar</div>
+    <div id="pay-section">
+        <div class="section-title">Ekonomi</div>
+        <div id="pay-container"></div>
+    </div>
+
+    <div class="section-title" id="holiday-header">Lediga dagar</div>
     <div id="holidays-container"></div>
+    <div class="legend">
+        <span class="dot" style="background:var(--accent); margin-left:0"></span>Helgdag
+        <span class="dot" style="background:var(--eve)"></span>Ledig dag
+    </div>
 </div>
+
+<nav>
+    <div class="nav-inner">
+        <button class="nav-btn" id="prev" aria-label="Föregående månad">‹</button>
+        <button class="nav-label" id="month-label" aria-label="Tillbaka till idag"></button>
+        <button class="nav-btn" id="next" aria-label="Nästa månad">›</button>
+    </div>
+</nav>
 
 <script>
     const months = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
     const weekdays = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
-    
-    // Helgdagar Finland 2026
-    const holidays2026 = [
-        { name: "Nyårsdagen", date: new Date(2026, 0, 1), icon: "🎆" },
-        { name: "Trettondagen", date: new Date(2026, 0, 6), icon: "👑" },
-        { name: "Långfredagen", date: new Date(2026, 3, 3), icon: "✝️" },
-        { name: "Annandag påsk", date: new Date(2026, 3, 6), icon: "🐣" },
-        { name: "Första maj", date: new Date(2026, 4, 1), icon: "🎈" },
-        { name: "Kristi himmelsfärd", date: new Date(2026, 4, 14), icon: "☁️" },
-        { name: "Midsommardagen", date: new Date(2026, 5, 20), icon: "🌿" },
-        { name: "Alla helgons dag", date: new Date(2026, 10, 31), icon: "🕯️" },
-        { name: "Självständighetsdagen", date: new Date(2026, 11, 6), icon: "🇫🇮" },
-        { name: "Juldagen", date: new Date(2026, 11, 25), icon: "🎄" },
-        { name: "Annandag jul", date: new Date(2026, 11, 26), icon: "🏇" }
-    ];
+    const DAY = 1000 * 60 * 60 * 24;
 
-    function init() {
-        const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-        document.getElementById('today-name').innerText = weekdays[today.getDay()];
-        document.getElementById('today-full').innerText = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+    // Månaden som visas just nu
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+
+    // Påskdagen (Gregorianska kalendern)
+    function easterSunday(y) {
+        const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+        const d = Math.floor(b / 4), e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4), k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const month = Math.floor((h + l - 7 * m + 114) / 31);
+        const day = ((h + l - 7 * m + 114) % 31) + 1;
+        return new Date(y, month - 1, day);
+    }
+
+    function addDays(date, n) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+    }
+
+    // Första lördagen på eller efter ett visst datum
+    function saturdayOnOrAfter(y, month, day) {
+        let d = new Date(y, month, day);
+        while (d.getDay() !== 6) d = addDays(d, 1);
+        return d;
+    }
+
+    // Helgdagar och lediga dagar i Finland för ett givet år
+    function getHolidays(y) {
+        const easter = easterSunday(y);
+        const midsummerDay = saturdayOnOrAfter(y, 5, 20);
+
+        return [
+            { name: "Nyårsdagen",            date: new Date(y, 0, 1),           icon: "🎆" },
+            { name: "Trettondagen",          date: new Date(y, 0, 6),           icon: "👑" },
+            { name: "Långfredagen",          date: addDays(easter, -2),         icon: "✝️" },
+            { name: "Påskdagen",             date: easter,                      icon: "🐣" },
+            { name: "Annandag påsk",         date: addDays(easter, 1),          icon: "🐇" },
+            { name: "Första maj",            date: new Date(y, 4, 1),           icon: "🎈" },
+            { name: "Kristi himmelsfärd",    date: addDays(easter, 39),         icon: "☁️" },
+            { name: "Pingstdagen",           date: addDays(easter, 49),         icon: "🕊️" },
+            { name: "Midsommarafton",        date: addDays(midsummerDay, -1),   icon: "🌼", eve: true },
+            { name: "Midsommardagen",        date: midsummerDay,                icon: "🌿" },
+            { name: "Alla helgons dag",      date: saturdayOnOrAfter(y, 9, 31), icon: "🕯️" },
+            { name: "Självständighetsdagen", date: new Date(y, 11, 6),          icon: "🇫🇮" },
+            { name: "Julafton",              date: new Date(y, 11, 24),         icon: "🎅", eve: true },
+            { name: "Juldagen",              date: new Date(y, 11, 25),         icon: "🎄" },
+            { name: "Annandag jul",          date: new Date(y, 11, 26),         icon: "🏇" }
+        ];
+    }
+
+    function daysUntil(date) {
+        return Math.round((date - today) / DAY);
+    }
+
+    function unit(n) {
+        return n === 1 ? "dag" : "dagar";
+    }
+
+    // Text för kommande, dagens och passerade datum
+    function countdown(diff, name) {
+        if (diff === 0) return { big: "Idag", text: name };
+        if (diff > 0) return { big: diff, text: `${unit(diff)} till ${name}` };
+        const n = Math.abs(diff);
+        return { big: n, text: `${unit(n)} sedan ${name}` };
+    }
+
+    function renderPay() {
+        const section = document.getElementById('pay-section');
+        const isCurrentMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+        section.style.display = isCurrentMonth ? "block" : "none";
+        if (!isCurrentMonth) return;
 
         // Lön (4:e varje månad)
         let payDate = new Date(today.getFullYear(), today.getMonth(), 4);
         if (today.getDate() > 4) payDate = new Date(today.getFullYear(), today.getMonth() + 1, 4);
-        
-        const diffPay = Math.max(0, Math.ceil((payDate - today) / (1000 * 60 * 60 * 24)));
-        const payUnit = diffPay === 1 ? "dag" : "dagar";
-        
+
+        const diffPay = daysUntil(payDate);
+        const pay = diffPay === 0
+            ? { big: "Idag", text: "är det lön! 🎉" }
+            : countdown(diffPay, "lön");
+
         document.getElementById('pay-container').innerHTML = `
             <div class="card">
                 <div class="icon-box">💰</div>
                 <div class="info-box">
-                    <span class="days-count">${diffPay}</span>
-                    <span class="label-text">${payUnit} till lön</span>
+                    <span class="days-count">${pay.big}</span>
+                    <span class="label-text">${pay.text}</span>
                 </div>
             </div>`;
+    }
 
-        // Helgdagar
-        const holidayContainer = document.getElementById('holidays-container');
-        let targetMonth = today.getMonth();
-        let monthHolidays = holidays2026.filter(h => h.date.getMonth() === targetMonth && h.date >= today);
+    function renderHolidays() {
+        document.getElementById('holiday-header').innerText = `Lediga dagar i ${months[viewMonth]}`;
 
-        while (monthHolidays.length === 0 && targetMonth < 11) {
-            targetMonth++;
-            monthHolidays = holidays2026.filter(h => h.date.getMonth() === targetMonth);
+        const list = getHolidays(viewYear)
+            .filter(h => h.date.getMonth() === viewMonth)
+            .sort((a, b) => a.date - b.date);
+
+        const container = document.getElementById('holidays-container');
+
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty">Inga lediga dagar i ${months[viewMonth]}</div>`;
+            return;
         }
 
-        if (monthHolidays.length > 0) {
-            document.getElementById('holiday-header').innerText = `Helgdagar i ${months[targetMonth]}`;
-            monthHolidays.forEach(h => {
-                const diff = Math.max(0, Math.ceil((h.date - today) / (1000 * 60 * 60 * 24)));
-                const holUnit = diff === 1 ? "dag" : "dagar";
-                holidayContainer.innerHTML += `
-                    <div class="card holiday-card">
-                        <div class="icon-box">${h.icon}</div>
-                        <div class="info-box">
-                            <span class="days-count">${diff}</span>
-                            <span class="label-text">${holUnit} till ${h.name}</span>
-                        </div>
-                    </div>`;
-            });
-        }
+        container.innerHTML = list.map(h => {
+            const diff = daysUntil(h.date);
+            const c = countdown(diff, h.name);
+            const cls = `card ${h.eve ? "eve-card" : "holiday-card"}${diff < 0 ? " past" : ""}`;
+            const dateText = `${weekdays[h.date.getDay()]} ${h.date.getDate()} ${months[h.date.getMonth()]}`;
+            return `
+                <div class="${cls}">
+                    <div class="icon-box">${h.icon}</div>
+                    <div class="info-box">
+                        <span class="days-count">${c.big}</span>
+                        <span class="label-text">${c.text}</span>
+                        <span class="date-line">${dateText}</span>
+                    </div>
+                </div>`;
+        }).join("");
+    }
+
+    function renderNav() {
+        const isCurrentMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+        document.getElementById('month-label').innerHTML =
+            `<small>${isCurrentMonth ? "" : "Tryck för idag"}</small>${months[viewMonth]} ${viewYear}`;
+    }
+
+    function render() {
+        renderPay();
+        renderHolidays();
+        renderNav();
+    }
+
+    function changeMonth(delta) {
+        viewMonth += delta;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        render();
+    }
+
+    function init() {
+        document.getElementById('today-name').innerText = weekdays[today.getDay()];
+        document.getElementById('today-full').innerText = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+
+        document.getElementById('prev').addEventListener('click', () => changeMonth(-1));
+        document.getElementById('next').addEventListener('click', () => changeMonth(1));
+        document.getElementById('month-label').addEventListener('click', () => {
+            viewYear = today.getFullYear();
+            viewMonth = today.getMonth();
+            render();
+        });
+
+        render();
     }
 
     init();
